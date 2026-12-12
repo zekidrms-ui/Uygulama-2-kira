@@ -100,7 +100,14 @@ class ZDKiraApp(App):
         self._exit_popup.open()
 
     def load_data(self):
-        self.data_file = "ZDkiraYDK.json"
+        eski_yol = "ZDkiraYDK.json"
+        self.data_file = os.path.join(self.user_data_dir, "ZDkiraYDK.json")
+        try:
+            os.makedirs(self.user_data_dir, exist_ok=True)
+            if not os.path.exists(self.data_file) and os.path.exists(eski_yol):
+                shutil.copy(eski_yol, self.data_file)
+        except Exception as e:
+            Logger.error(f"Veri dosyası taşıma hatası: {e}")
         self.data = {"mulkler": [], "kiracilar": []}
         if os.path.exists(self.data_file):
             try:
@@ -129,12 +136,34 @@ class ZDKiraApp(App):
         with open(self.data_file, 'w', encoding='utf-8') as f:
             json.dump(self.data, f, ensure_ascii=False, indent=4)
 
+    def request_android_permissions(self):
+        if platform != 'android':
+            return
+        try:
+            from android.permissions import request_permissions, Permission
+            request_permissions([Permission.READ_EXTERNAL_STORAGE,
+                                 Permission.WRITE_EXTERNAL_STORAGE])
+            from jnius import autoclass
+            if autoclass('android.os.Build$VERSION').SDK_INT >= 30:
+                Env = autoclass('android.os.Environment')
+                if not Env.isExternalStorageManager():
+                    Intent = autoclass('android.content.Intent')
+                    Settings = autoclass('android.provider.Settings')
+                    Uri = autoclass('android.net.Uri')
+                    act = autoclass('org.kivy.android.PythonActivity').mActivity
+                    i = Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
+                               Uri.parse('package:' + act.getPackageName()))
+                    act.startActivity(i)
+        except Exception as e:
+            Logger.error(f"İzin isteme hatası: {e}")
+
     def build(self):
         # Kısa basma ve uzun basma değişkenleri
         self._cikis_press_timer = [None]
         self._cikis_long_fired = [False]
 
         try:
+            self.request_android_permissions()
             self.load_data()
             
             self.header_bg = get_color_from_hex('#3498DB')
