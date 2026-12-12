@@ -37,9 +37,7 @@ jobs:
           path: |
             ~/.buildozer
             .buildozer
-          key: buildozer-${{ runner.os }}-${{ hashFiles('buildozer.spec') }}
-          restore-keys: |
-            buildozer-${{ runner.os }}-
+          key: buildozer-v2-${{ runner.os }}-${{ hashFiles('buildozer.spec') }}
 
       - name: APK derle
         shell: bash
@@ -51,17 +49,4 @@ jobs:
           echo "---- SON 60 SATIR ----"
           tail -n 60 build.log
           echo "---- HATA SATIRLARI ----"
-          grep -nE "Command failed|\[ERROR\]|Traceback|FAILED" build.log | tail -20
-
-      - name: Logu yükle
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: build-log
-          path: build.log
-
-      - name: APK yükle
-        uses: actions/upload-artifact@v4
-        with:
-          name: ZDKira-APK
-          path: bin/*.apk
+          grep -nE "Command failed|\
