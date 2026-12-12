@@ -13,7 +13,6 @@ requirements = python3,kivy==2.3.0,pyjnius,android
 orientation = portrait
 fullscreen = 0
 
-# Android 11+ için MANAGE_EXTERNAL_STORAGE gerekli (yedek klasörü, ZDdrive erişimi)
 android.permissions = READ_EXTERNAL_STORAGE,WRITE_EXTERNAL_STORAGE,MANAGE_EXTERNAL_STORAGE
 
 android.api = 33
@@ -23,6 +22,8 @@ android.ndk_api = 24
 android.archs = arm64-v8a, armeabi-v7a
 android.accept_sdk_license = True
 android.allow_backup = True
+
+p4a.branch = v2024.01.21
 
 [buildozer]
 log_level = 2
